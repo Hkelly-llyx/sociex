@@ -1,0 +1,14 @@
+node_modules/
+www/
+dist/
+android/
+ios/
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/db.sqlite3
+.angular/
+backend/staticfiles/
+backend/.env
+.env
+*.apk

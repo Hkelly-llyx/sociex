@@ -1,0 +1,40 @@
+databases:
+  - name: sociex-db
+    plan: basic-256mb
+    databaseName: sociex
+    user: sociex_user
+
+services:
+  - type: web
+    name: sociex-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: python manage.py migrate
+    startCommand: gunicorn setup.wsgi:application
+    healthCheckPath: /categorias/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://COLOQUE-A-URL-DO-FRONTEND.onrender.com"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sociex-db
+          property: connectionString
+
+  - type: web
+    name: sociex-app
+    runtime: static
+    rootDir: .
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./www/browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

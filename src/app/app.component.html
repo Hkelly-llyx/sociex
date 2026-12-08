@@ -1,0 +1,178 @@
+<ion-app>
+  <div class="splash-screen" *ngIf="showSplash">
+    <img src="assets/logo-app.jpeg" alt="Logo SOCIEX">
+    <div class="splash-loader" aria-hidden="true"></div>
+  </div>
+  <ng-container *ngIf="!showSplash">
+  <ng-container *ngIf="screen==='profiles'">
+    <ion-content>
+      <div class="auth-shell">
+        <div class="auth-head">
+          <img src="assets/logo1.png" alt="SOCIEX" onerror="this.style.display='none'">
+          <h1>SOCIEX</h1><p>Transforme seu problema em oportunidade!</p>
+          <span class="eyebrow">CONECTANDO UNIVERSIDADE E SOCIEDADE</span>
+        </div>
+        <div class="panel">
+          <h2 class="page-title">Como você deseja participar?</h2>
+          <p class="muted">Escolha o perfil para entrar ou criar sua conta.</p>
+          <button class="role-card" (click)="chooseRole('universitario')"><span class="role-icon"><ion-icon name="school-outline"></ion-icon></span><span><b>Estudante</b><small>Encontrar e aceitar projetos</small></span><ion-icon name="chevron-forward-outline"></ion-icon></button>
+          <button class="role-card" (click)="chooseRole('empresa')"><span class="role-icon"><ion-icon name="business-outline"></ion-icon></span><span><b>Empreendedor / Empresa</b><small>Publicar desafios e oportunidades</small></span><ion-icon name="chevron-forward-outline"></ion-icon></button>
+          <button class="role-card" (click)="chooseRole('sociedade')"><span class="role-icon"><ion-icon name="people-outline"></ion-icon></span><span><b>Sociedade civil</b><small>Compartilhar problemas reais</small></span><ion-icon name="chevron-forward-outline"></ion-icon></button>
+        </div>
+        <p class="footnote">SOCIEX · Conhecimento que transforma realidades.</p>
+      </div>
+    </ion-content>
+  </ng-container>
+
+  <ng-container *ngIf="screen==='login' || screen==='register'">
+    <ion-content>
+      <div class="auth-shell">
+        <button class="link-btn back-link" (click)="back()"><ion-icon name="arrow-back-outline"></ion-icon> Voltar</button>
+        <div class="auth-head compact"><img src="assets/logo1.png" alt=""><h1>SOCIEX</h1><span class="eyebrow">{{roleLabel.toUpperCase()}}</span></div>
+        <div class="panel">
+          <ng-container *ngIf="screen==='login'">
+            <h2 class="page-title">Bem-vindo de volta!</h2><p class="muted">Entre na sua conta para continuar.</p>
+            <div class="field"><label>E-mail</label><ion-input type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" placeholder="seuemail@exemplo.com" [(ngModel)]="loginData.email"></ion-input></div>
+            <div class="field"><label>Senha</label><ion-input type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" placeholder="Sua senha" [(ngModel)]="loginData.senha" (keyup.enter)="submitLogin()"></ion-input></div>
+            <ion-button expand="block" class="primary-btn" [disabled]="loading" (click)="submitLogin()">{{loading?'Entrando...':'Entrar'}}</ion-button>
+            <p class="switch-text">Ainda não tem conta? <button class="link-btn" (click)="screen='register'">Cadastre-se</button></p>
+          </ng-container>
+          <ng-container *ngIf="screen==='register'">
+            <h2 class="page-title">Criar conta</h2><p class="muted">Preencha seus dados para participar do SOCIEX.</p>
+            <ng-container *ngIf="role==='universitario'">
+              <div class="field"><label>Nome completo *</label><ion-input [(ngModel)]="reg.nome" placeholder="Seu nome"></ion-input></div>
+              <div class="field"><label>Cidade *</label><ion-input [(ngModel)]="reg.cidade" placeholder="Sua cidade"></ion-input></div>
+              <div class="field"><label>Instituição de ensino *</label><ion-input [(ngModel)]="reg.instituicao" placeholder="Nome da instituição"></ion-input></div>
+            </ng-container>
+            <ng-container *ngIf="role==='empresa'">
+              <div class="field"><label>Nome da empresa *</label><ion-input [(ngModel)]="reg.nome_empresa"></ion-input></div>
+              <div class="field"><label>CNPJ</label><ion-input [(ngModel)]="reg.cnpj"></ion-input></div>
+              <div class="field"><label>Área de atuação</label><ion-input [(ngModel)]="reg.area_atuacao"></ion-input></div>
+              <div class="field"><label>Telefone</label><ion-input [(ngModel)]="reg.telefone"></ion-input></div>
+            </ng-container>
+            <div class="field"><label>E-mail *</label><ion-input type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" [(ngModel)]="reg.email"></ion-input></div>
+            <div class="field"><label>Senha *</label><ion-input type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" [(ngModel)]="reg.senha"></ion-input></div>
+            <div class="field" *ngIf="role!=='empresa'"><label>Confirmar senha *</label><ion-input type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" [(ngModel)]="reg.confirmar_senha"></ion-input></div>
+            <ion-button expand="block" class="primary-btn" [disabled]="loading" (click)="submitRegister()">{{loading?'Cadastrando...':'Criar minha conta'}}</ion-button>
+            <p class="switch-text">Já tem conta? <button class="link-btn" (click)="screen='login'">Entrar</button></p>
+          </ng-container>
+        </div>
+      </div>
+    </ion-content>
+  </ng-container>
+
+  <ng-container *ngIf="user && ['home','explore','create','published','accepted','detail','profile'].includes(screen)">
+    <div class="topbar"><div class="brand"><img src="assets/logo1.png" alt=""><span>SOCIEX</span></div></div>
+    <ion-content>
+      <div class="page-wrap" *ngIf="screen==='home'">
+        <div class="hero"><span class="eyebrow light">BEM-VINDO AO SOCIEX</span><h1>Ideias que transformam realidades.</h1><p>{{isStudent?'Descubra desafios reais e coloque seu conhecimento em prática.':'Compartilhe um desafio e conecte sua organização a quem pode ajudar.'}}</p></div>
+        <div class="home-heading"><div><span class="eyebrow">SEU ESPAÇO</span><h2 class="page-title">Olá, {{user.tipo==='universitario'?'estudante':user.tipo==='empresa'?'empreendedor':'participante'}}!</h2></div></div>
+        <div class="quick-grid" *ngIf="isStudent">
+          <button class="quick-card" (click)="go('explore')"><ion-icon name="search-outline"></ion-icon><b>Explorar projetos</b><small>Encontre oportunidades</small></button>
+          <button class="quick-card" (click)="go('accepted')"><ion-icon name="folder-open-outline"></ion-icon><b>Meus projetos aceitos</b><small>Acompanhe suas atividades</small></button>
+        </div>
+        <div class="quick-grid" *ngIf="canPublish">
+          <button class="quick-card" (click)="go('create')"><ion-icon name="add-circle-outline"></ion-icon><b>Publicar projeto</b><small>Compartilhe um desafio</small></button>
+          <button class="quick-card" (click)="go('published')"><ion-icon name="folder-open-outline"></ion-icon><b>Meus projetos publicados</b><small>Acompanhe suas publicações</small></button>
+        </div>
+        <section class="home-categories">
+          <div class="section-row"><div><span class="eyebrow">EXPLORE POR ÁREA</span><h2 class="section-title">Categorias</h2></div><button class="text-action" (click)="go('explore')">Ver projetos</button></div>
+          <div class="grid-categories">
+            <button class="category-tile" *ngFor="let c of categories" (click)="openCategory(c.id)">
+              <ion-icon [name]="categoryIcon(c.nome)"></ion-icon><span>{{c.nome}}</span>
+            </button>
+          </div>
+        </section>
+        <div class="panel"><div class="section-row"><h3>Projetos recentes</h3><button class="text-action" (click)="go(isStudent?'explore':'published')">Ver todos</button></div>
+          <div *ngFor="let p of homeProjects.slice(0,3)" class="mini-project" (click)="openProject(p)"><div><b>{{p.titulo}}</b><small>{{categoryName(p)}}</small></div><ion-icon name="chevron-forward-outline"></ion-icon></div>
+          <div class="empty" *ngIf="projects.length===0"><ion-icon name="briefcase-outline"></ion-icon><p>Nenhum projeto por aqui ainda.</p></div>
+        </div>
+      </div>
+
+      <div class="page-wrap" *ngIf="screen==='explore' || screen==='published' || screen==='accepted'">
+        <span class="eyebrow">{{screen==='explore'?'OPORTUNIDADES':'ACOMPANHAMENTO'}}</span>
+        <h1 class="page-title">{{screen==='explore'?'Projetos disponíveis':screen==='published'?'Meus projetos publicados':'Meus projetos aceitos'}}</h1>
+        <p class="muted">{{screen==='explore'?'Encontre problemas reais que precisam de soluções.':screen==='published'?'Veja os desafios que você cadastrou e acompanhe o andamento.':'Acompanhe os projetos que você aceitou desenvolver.'}}</p>
+        <div class="search-box"><ion-icon name="search-outline"></ion-icon><ion-input [(ngModel)]="search" placeholder="Buscar por título ou descrição"></ion-input></div>
+        <div class="category-filter" *ngIf="screen==='explore' && categories.length">
+          <button [class.selected]="selectedCategoryId===null" (click)="openCategory(null)">Todas</button>
+          <button *ngFor="let c of categories" [class.selected]="selectedCategoryId===c.id" (click)="openCategory(c.id)">{{c.nome}}</button>
+        </div>
+        <div class="filter-row"><button [class.selected]="filter==='todos'" (click)="filter='todos'">Todos</button><button [class.selected]="filter==='publicado'" (click)="filter='publicado'">Publicados</button><button [class.selected]="filter==='andamento'" (click)="filter='andamento'">Em andamento</button><button [class.selected]="filter==='concluido'" (click)="filter='concluido'">Concluídos</button></div>
+        <div *ngFor="let p of visibleProjects" class="project-card">
+          <div class="card-top"><span class="tag">{{categoryName(p)}}</span><span class="status" [class.andamento]="p.status==='andamento'" [class.concluido]="p.status==='concluido'">{{statusLabel(p.status)}}</span></div>
+          <h3>{{p.titulo}}</h3><p class="project-desc">{{p.descricao}}</p>
+          <div class="card-actions"><ion-button fill="clear" size="small" (click)="openProject(p)">Ver detalhes</ion-button><ion-button *ngIf="screen==='explore' && isStudent" size="small" class="accept-btn" [disabled]="p.status!=='publicado' || loading" (click)="accept(p)">Aceitar projeto</ion-button><ion-button *ngIf="(screen==='published'||screen==='accepted') && p.status==='andamento'" size="small" class="accept-btn" (click)="complete(p)">Concluir</ion-button></div>
+        </div>
+        <div class="empty" *ngIf="!loading && visibleProjects.length===0"><ion-icon name="folder-open-outline"></ion-icon><p>Nenhum projeto encontrado.</p><small>{{screen==='published'?'Os projetos que você publicar aparecerão aqui.':screen==='accepted'?'Quando você aceitar um projeto, ele aparecerá aqui.':'Tente alterar a busca ou os filtros.'}}</small></div>
+        <div class="loading-text" *ngIf="loading">Carregando projetos...</div>
+      </div>
+
+      <div class="page-wrap" *ngIf="screen==='create'">
+        <span class="eyebrow">NOVA OPORTUNIDADE</span><h1 class="page-title">Publique um projeto</h1><p class="muted">Conte à comunidade qual problema precisa de uma solução.</p>
+        <div class="panel">
+          <div class="field"><label>Título do projeto *</label><ion-input [(ngModel)]="draft.titulo" placeholder="Ex.: Solução para descarte de resíduos"></ion-input></div>
+          <div class="field"><label>Descrição breve *</label><ion-textarea rows="3" [(ngModel)]="draft.descricao" placeholder="Apresente sua proposta"></ion-textarea></div>
+          <div class="field"><label>Categoria *</label><ion-select interface="popover" placeholder="Selecione" [(ngModel)]="draft.categoria"><ion-select-option *ngFor="let c of categories" [value]="c.id">{{c.nome}}</ion-select-option></ion-select></div>
+          <div class="field"><label>Outra categoria (se necessário)</label><ion-input [(ngModel)]="draft.outra_categoria"></ion-input></div>
+          <div class="field"><label>Qual é o problema? *</label><ion-textarea rows="3" [(ngModel)]="draft.problema"></ion-textarea></div>
+          <div class="field"><label>Quem está envolvido ou é afetado? *</label><ion-textarea rows="2" [(ngModel)]="draft.envolvidos"></ion-textarea></div>
+          <div class="field"><label>O que já foi tentado?</label><ion-textarea rows="2" [(ngModel)]="draft.medidas_tentadas"></ion-textarea></div>
+          <div class="field"><label>Quais recursos estão disponíveis? *</label><ion-textarea rows="2" [(ngModel)]="draft.recursos"></ion-textarea></div>
+          <div class="field"><label>Comentário adicional</label><ion-textarea rows="2" [(ngModel)]="draft.comentario"></ion-textarea></div>
+          <ion-item lines="none" class="public-check"><ion-checkbox [(ngModel)]="draft.publico" labelPlacement="end">Este projeto pode ser divulgado publicamente</ion-checkbox></ion-item>
+          <ion-button expand="block" class="primary-btn" [disabled]="loading" (click)="submitProject()">{{loading?'Publicando...':'Publicar projeto'}}</ion-button>
+        </div>
+      </div>
+
+      <div class="page-wrap" *ngIf="screen==='profile'">
+        <span class="eyebrow">MINHA CONTA</span><h1 class="page-title">Meu perfil</h1><p class="muted">Confira e atualize seus dados pessoais.</p>
+        <div class="panel" *ngIf="!profileLoading">
+          <div class="field"><label>Nome</label><ion-input [(ngModel)]="profileData.nome" placeholder="Seu nome"></ion-input></div>
+          <div class="field"><label>E-mail</label><ion-input type="email" [(ngModel)]="profileData.email"></ion-input></div>
+          <div class="field"><label>Telefone</label><ion-input [(ngModel)]="profileData.telefone"></ion-input></div>
+          <div class="field"><label>Cidade</label><ion-input [(ngModel)]="profileData.cidade"></ion-input></div>
+          <ng-container *ngIf="user?.tipo==='universitario'">
+            <div class="field"><label>Instituição de ensino</label><ion-input [(ngModel)]="profileData.instituicao"></ion-input></div>
+          </ng-container>
+          <ng-container *ngIf="user?.tipo==='empresa'">
+            <div class="field"><label>Nome da empresa</label><ion-input [(ngModel)]="profileData.nome_empresa"></ion-input></div>
+            <div class="field"><label>CNPJ</label><ion-input [(ngModel)]="profileData.cnpj"></ion-input></div>
+            <div class="field"><label>Área de atuação</label><ion-input [(ngModel)]="profileData.area_atuacao"></ion-input></div>
+          </ng-container>
+          <ion-button expand="block" class="primary-btn" [disabled]="profileLoading" (click)="saveProfile()">Salvar alterações</ion-button>
+          <button class="profile-logout" (click)="logout()"><ion-icon name="log-out-outline"></ion-icon> Sair da conta</button>
+        </div>
+        <div class="loading-text" *ngIf="profileLoading">Carregando perfil...</div>
+      </div>
+
+      <div class="page-wrap" *ngIf="screen==='detail' && selected as p">
+        <button class="link-btn" (click)="back()"><ion-icon name="arrow-back-outline"></ion-icon> Voltar</button>
+        <span class="eyebrow">DETALHES DO PROJETO</span><h1 class="page-title">{{p.titulo}}</h1><span class="tag">{{categoryName(p)}}</span><span class="status detail-status" [class.andamento]="p.status==='andamento'" [class.concluido]="p.status==='concluido'">{{statusLabel(p.status)}}</span>
+        <div class="panel"><h3>Sobre o projeto</h3><p>{{p.descricao}}</p><h3>O problema</h3><p>{{p.problema||'Não informado.'}}</p><h3>Quem está envolvido?</h3><p>{{p.envolvidos||'Não informado.'}}</p><h3>Medidas já tentadas</h3><p>{{p.medidas_tentadas||'Não informado.'}}</p><h3>Recursos disponíveis</h3><p>{{p.recursos||'Não informado.'}}</p><h3>Informações adicionais</h3><p>{{p.comentario||'Nenhum comentário.'}}</p>
+          <ion-button *ngIf="isStudent && p.status==='publicado'" expand="block" class="primary-btn" (click)="accept(p)">Aceitar este projeto</ion-button>
+          <ion-button *ngIf="p.status==='andamento' && (isStudent? p.accepted_by_id===user?.id : p.criado_por_id===user?.id)" expand="block" class="primary-btn" (click)="complete(p)">Marcar como concluído</ion-button>
+        </div>
+      </div>
+    </ion-content>
+    <nav class="bottom-tabs">
+      <button [class.active]="screen==='home'" (click)="go('home')"><ion-icon name="home-outline"></ion-icon>Início</button>
+      <button *ngIf="isStudent" [class.active]="screen==='explore'" (click)="go('explore')"><ion-icon name="search-outline"></ion-icon>Explorar</button>
+      <button *ngIf="isStudent" [class.active]="screen==='accepted'" (click)="go('accepted')"><ion-icon name="folder-open-outline"></ion-icon>Aceitos</button>
+      <button *ngIf="canPublish" [class.active]="screen==='create'" (click)="go('create')"><ion-icon name="add-circle-outline"></ion-icon>Publicar</button>
+      <button *ngIf="canPublish" [class.active]="screen==='published'" (click)="go('published')"><ion-icon name="folder-open-outline"></ion-icon>Publicados</button>
+      <button [class.active]="screen==='profile'" (click)="go('profile')"><ion-icon name="person-circle-outline"></ion-icon>Perfil</button>
+    </nav>
+  </ng-container>
+  </ng-container>
+  <div class="success-overlay" *ngIf="showPublishNotice" (click)="dismissPublishNotice()">
+    <section class="success-notice" role="dialog" aria-modal="true" aria-label="Projeto publicado com sucesso" (click)="$event.stopPropagation()">
+      <button class="notice-close" aria-label="Fechar" (click)="dismissPublishNotice()"><ion-icon name="close-outline"></ion-icon></button>
+      <img class="notice-mascot" src="assets/abelha-sociex.png" alt="Abelhinha institucional do SOCIEX">
+      <span class="notice-eyebrow">SOCIEX · CONEXÕES QUE TRANSFORMAM</span>
+      <h2>Projeto publicado com sucesso!</h2>
+      <p>Sua oportunidade já está disponível para conectar ideias, pessoas e soluções.</p>
+      <button class="notice-continue" (click)="dismissPublishNotice()">Continuar</button>
+    </section>
+  </div>
+</ion-app>

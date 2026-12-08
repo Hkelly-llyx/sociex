@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>SOCIEX</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5e0d2f">
+  <link rel="icon" type="image/png" href="assets/icon/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    /* Tela de carregamento exibida antes do Angular iniciar (substituída automaticamente pelo app). */
+    .boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;gap:28px;align-items:center;justify-content:center;background:#fff}
+    .boot-splash img{width:min(70vw,320px);height:auto;max-height:45vh;object-fit:contain}
+    .boot-splash .loader{width:34px;height:34px;border-radius:50%;border:4px solid #f3e3d3;border-top-color:#5e0d2f;animation:boot-spin .8s linear infinite}
+    @keyframes boot-spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <app-root>
+    <div class="boot-splash">
+      <img src="assets/logo-app.jpeg" alt="SOCIEX">
+      <div class="loader" aria-hidden="true"></div>
+    </div>
+  </app-root>
+</body>
+</html>
