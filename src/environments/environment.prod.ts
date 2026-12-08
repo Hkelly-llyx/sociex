@@ -1,5 +1,5 @@
-// Após criar o serviço Django no Render, substitua pelo endereço HTTPS público da API.
+// API publicada no Render.
 export const environment = {
   production: true,
-  apiUrl: 'https://COLOQUE-A-URL-DA-SUA-API.onrender.com'
+  apiUrl: 'https://sociex-api-yayi.onrender.com'
 };
