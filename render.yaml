@@ -1,6 +1,6 @@
 databases:
   - name: sociex-db
-    plan: basic-256mb
+    plan: free
     databaseName: sociex
     user: sociex_user
 
@@ -10,9 +10,9 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    preDeployCommand: python manage.py migrate
-    startCommand: gunicorn setup.wsgi:application
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # O plano free não aceita preDeployCommand: as migrações rodam ao iniciar o serviço.
+    startCommand: python manage.py migrate --noinput && gunicorn setup.wsgi:application
     healthCheckPath: /categorias/
     envVars:
       - key: SECRET_KEY
